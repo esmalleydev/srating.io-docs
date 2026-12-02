@@ -4,7 +4,7 @@ description: "The nine read-only tools the srating.io MCP server gives an AI ass
 ---
 The nine read-only tools the [srating.io MCP server](/mcp) gives an AI assistant. Your assistant picks the tool and fills in the arguments; this page is for knowing what it can reach.
 
-Every tool answers twice: a one-line text summary for the chat, and `structuredContent` with the data. Every result carries a `source` naming the [API](/) call it came from.
+Every tool answers with two text blocks, a one-line summary and then the data as JSON, plus the same data again as `structuredContent`. Some clients show the model only the text blocks, so the data is in both places. Every result carries a `source` naming the [API](/) call it came from.
 
 ### Shared arguments
 
