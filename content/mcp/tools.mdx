@@ -65,7 +65,7 @@ Scores, clock and status for every game on a date, with each team's conference a
 | `division` | string | no | |
 | `conference` | string | no | Keep only games where either team is in this conference |
 
-Each game has `game_id`, `status`, `clock`, `period`, `home` and `away` (`name`, `score`, `conference`, `url`), `conference_game` (both teams in the same conference) and its own `url`. A final game has `period: "Final"` and no `clock`.
+Each game has `game_id`, `status`, `clock`, `period`, `home` and `away` (`name`, `score`, `conference`, `url`), `conference_game` (both teams in the same conference) and its own `url`. A final game has `period: "Final"` and no `clock`. With [your API key](/mcp/api-key#projections), each game also has a `projection` with the pre-game win probability and projected score.
 
 With `conference`, the result also has a `conference_summary`. `wins` and `losses` count only finished games against teams outside the conference. Conference games are counted in `conference_games`, and games not yet final in `unfinished`. A conference with no games that date returns an empty `games` list, not an error. Wraps [getGames](/game/getGames).
 
@@ -143,7 +143,7 @@ The result, status and team box score totals for one game.
 | `sport` | `cbb` \| `cfb` | yes | |
 | `game_id` | string | yes | From `get_scoreboard` |
 
-Returns `status`, `start_date`, `home`, `away`, one `boxscores` row per team, and the game's `url`. Wraps [getGames](/game/getGames) and [readBoxscore](/boxscore/readBoxscore).
+Returns `status`, `start_date`, `home`, `away`, one `boxscores` row per team, and the game's `url`. With [your API key](/mcp/api-key#projections), it also has a `projection` with the pre-game win probability and projected score. Wraps [getGames](/game/getGames) and [readBoxscore](/boxscore/readBoxscore), plus [getScores](/game/getScores) for the projection.
 
 ### get_team
 A team's conference, coach, elo rating and season statistics, each with its rank inside the division.
@@ -197,12 +197,12 @@ A conference's aggregate statistics and rating for a season, with its rank among
 Give exactly one of `conference` and `conference_id`. Projected standings are not included. Wraps [conference](/conference/get) and the [conference statistics](/statistics) table.
 
 ### get_rankings
-The top teams in the division for a season, in srating.io rank order, with each team's conference and elo rating. Returns at most 50 teams.
+The top teams in the division for a season, in srating.io rank order, with each team's conference and elo rating. Returns at most 50 teams, or the whole division with [your API key](/mcp/api-key).
 
 | Argument | Type | Required | |
 | --- | --- | --- | --- |
 | `sport` | `cbb` \| `cfb` | yes | |
-| `limit` | integer | no | 1 to 50. Defaults to 25 |
+| `limit` | integer | no | 1 to 50, or 1 to 400 with an API key. Defaults to 25 |
 | `season` | integer | no | The current season answers fastest |
 | `conference` | string | no | Rank only this conference's teams |
 
@@ -273,4 +273,6 @@ A tool that cannot answer returns `isError: true` and a message that says what t
 | `"Big" matches more than one conference: Big 12, Big East, Big South, Big Ten. Use one of those names.` | A conference name that fits several conferences |
 | `No conference matches "...". Conferences in these results: ...` | An unknown conference name. The list is that date's or that ranking's conferences |
 | `Give exactly one of conference_id or conference` | `get_conference` was given both, or neither |
-| `monthly capacity for anonymous requests has been reached` | The shared allowance is used up for the month |
+| `monthly capacity for anonymous requests has been reached` | The shared allowance is used up for the month. [Your API key](/mcp/api-key) gets around it |
+
+Errors about your own key are listed in [Use your API key](/mcp/api-key#errors).

@@ -4,7 +4,7 @@ description: "Ask Claude, ChatGPT and other AI assistants about college basketba
 ---
 Ask Claude, ChatGPT and other AI assistants about college basketball and college football, answered from srating.io data. The srating.io MCP server gives an assistant [nine read-only tools](/mcp/tools) for teams, players, coaches, conferences, scores, box scores and rankings.
 
-It needs no API key and no account.
+It needs no API key and no account. If you have an API key, you can [add it](/mcp/api-key) for your own usage allowance, whole-division rankings and pre-game win probability.
 
 ### Connect
 
@@ -56,22 +56,22 @@ Then just ask: *"Who are the top 10 college basketball teams right now?"*, *"How
 - **Seasons are the ending year.** The 2026-27 basketball season is `2027`. Every tool defaults to the current season.
 - **Names go in, ids come out.** Tools take `sport` (`cbb` or `cfb`) and `division` as words. Assistants start with `search_entities` to turn a team, player or coach name into an id, then pass that id to the other tools. Conferences go in by name: `Big Ten`, `B1G` or `SEC` works directly in the scoreboard, conference and rankings tools.
 - **Every answer links back.** Results include a srating.io link for each team, player, coach, conference and game, plus the API call the data came from.
-- **Win probability and projected scores are not included.** Tools that touch a game or a conference say so in a `projections_note` field.
-- **Capacity is shared.** Everyone using the MCP server draws from one monthly allowance. If it runs out, tools answer with an error saying so until the next month. For volume you can count on, use [the API](/) with your own key.
+- **Win probability and projected scores need a key.** Without one, tools that touch a game or a conference say they aren't included in a `projections_note` field. With [your API key](/mcp/api-key#projections) and a plan that includes predictions, games carry a `projection`.
+- **Capacity is shared.** Everyone using the MCP server without a key draws from one monthly allowance. If it runs out, tools answer with an error saying so until the next month. For volume you can count on, [add your API key](/mcp/api-key).
 
 ### MCP server or API?
 
 | | MCP server | API |
 | --- | --- | --- |
 | Who calls it | An AI assistant, on your behalf | Your code |
-| Auth | None | `X-API-KEY` header -- see [Headers](/headers) |
+| Auth | None, or [your API key](/mcp/api-key) | `X-API-KEY` header -- see [Headers](/headers) |
 | Sports and divisions | Words: `cbb`, `d1` | Ids: `organization_id`, `division_id` -- see [Sports](/sports) |
 | Data | [Nine curated tools](/mcp/tools), capped row counts | Every documented class and function, bulk `read`, [downloads](/ranking/download) |
-| Predictions | Not included | Included with a subscription, see [getSchedulePredictions](/team/getSchedulePredictions) |
-| Cost | Free, shared capacity | Metered by [usage tokens](/tokens) per key |
+| Predictions | Pre-game, with [your API key](/mcp/api-key#projections) and a subscription | Included with a subscription, see [getSchedulePredictions](/team/getSchedulePredictions) |
+| Cost | Free, shared capacity, or metered on [your key](/mcp/api-key#what-it-costs) | Metered by [usage tokens](/tokens) per key |
 
 ### Privacy and support
 
-The MCP server receives only the arguments the assistant sends, such as a team name or a date. It never sees your conversation, has no sign-in, and returns nothing about you. Results are cached and shared by everyone using it, and server logs record IP addresses. See the [privacy policy](https://srating.io/privacy).
+The MCP server receives only the arguments the assistant sends, such as a team name or a date. It never sees your conversation, has no sign-in, and returns nothing about you. Without a key, results are cached and shared by everyone using it. With [your API key](/mcp/api-key#privacy), they aren't, and the key is passed to the API without being stored. Server logs record IP addresses. See the [privacy policy](https://srating.io/privacy).
 
 Questions or problems: [contact@srating.io](mailto:contact@srating.io).

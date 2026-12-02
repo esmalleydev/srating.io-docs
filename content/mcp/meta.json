@@ -2,6 +2,7 @@
   "title": "MCP server",
   "pages": [
     "index",
+    "api-key",
     "tools"
   ]
 }

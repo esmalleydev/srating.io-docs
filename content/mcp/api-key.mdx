@@ -1,0 +1,156 @@
+---
+title: "Use your API key"
+description: "Connect the srating.io MCP server with your own API key to get your own usage allowance, whole-division rankings and pre-game win probability."
+---
+The MCP server works without a key. Add your srating.io API key, the same one you use with [the API](/headers), and the assistant's requests run on your key instead of the shared allowance.
+
+### What a key changes
+
+| | Without a key | With your key |
+| --- | --- | --- |
+| Usage | One monthly allowance shared by everyone | Your key's own monthly limit, metered in [usage tokens](/tokens) |
+| Rankings | Up to 50 teams | The whole division: `limit` goes up to 400 |
+| Win probability and projected score | Not included | A `projection` on [get_game](/mcp/tools#get_game) and [get_scoreboard](/mcp/tools#get_scoreboard), when your plan includes predictions |
+| Freshness | Cached answers shared between users | Every call goes to the API on your key |
+
+Every other tool takes the same arguments and returns the same fields.
+
+### Before you start
+
+You need a key from an [API plan](https://srating.io/pricing?view=api). You can find it in your account, under the subscription.
+
+A free trial key works, but it is a poor fit here: its 500 usage tokens a month don't cover one day's college basketball scoreboard, it has scores randomized, and it gets no projections. Without a key you get real scores and the shared allowance, so stay anonymous until you are on a paid plan.
+
+### Connect
+
+The server reads your key from any one of these, checked in this order:
+
+1. an `X-API-KEY` header
+2. an `Authorization: Bearer <key>` header
+3. an `api_key` parameter on the url: `https://mcp.srating.io/mcp?api_key=<key>`
+
+Use a header when your client can send one. The url parameter is for clients that only take a url, such as Claude and ChatGPT. In the examples below, replace `YOUR_API_KEY` with your key.
+
+**Claude Code**
+
+```console copy
+claude mcp add --transport http srating https://mcp.srating.io/mcp --header "X-API-KEY: YOUR_API_KEY"
+```
+
+**Codex**
+
+Keep the key in an environment variable, and Codex sends it as a bearer token:
+
+```console copy
+codex mcp add srating --url https://mcp.srating.io/mcp --bearer-token-env-var SRATING_API_KEY
+```
+
+Or in `~/.codex/config.toml`:
+
+```toml copy filename="config.toml"
+[mcp_servers.srating]
+url = "https://mcp.srating.io/mcp"
+bearer_token_env_var = "SRATING_API_KEY"
+```
+
+Export `SRATING_API_KEY` in the shell that starts Codex.
+
+**Cursor**
+
+```json copy filename="mcp.json"
+{
+  "mcpServers": {
+    "srating": {
+      "url": "https://mcp.srating.io/mcp",
+      "headers": {
+        "X-API-KEY": "YOUR_API_KEY"
+      }
+    }
+  }
+}
+```
+
+**VS Code**
+
+VS Code asks for the key the first time the server starts and stores it securely, so it never sits in the file:
+
+```json copy filename=".vscode/mcp.json"
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "srating-api-key",
+      "description": "srating.io API key",
+      "password": true
+    }
+  ],
+  "servers": {
+    "srating": {
+      "type": "http",
+      "url": "https://mcp.srating.io/mcp",
+      "headers": {
+        "X-API-KEY": "${input:srating-api-key}"
+      }
+    }
+  }
+}
+```
+
+**Claude** (claude.ai, desktop and mobile)
+
+The srating listing in the connector directory has nowhere to enter a key. Add a custom connector instead, with your key in the url:
+
+```console copy
+https://mcp.srating.io/mcp?api_key=YOUR_API_KEY
+```
+
+If you already added srating from the directory, remove it, so the assistant doesn't pick the keyless one.
+
+**ChatGPT**
+
+In developer mode, create a connector with the same url as above, and set authentication to none.
+
+<Callout type="warn">
+A url with your key in it is as sensitive as the key itself. Don't paste it into a shared config or a screenshot. Anyone holding it can spend your usage. If it leaks, regenerate the key from your account's subscription page and update your connectors.
+</Callout>
+
+### What it costs
+
+Each tool call costs the usage tokens of the API calls behind it, at the same [rates](/tokens) as calling the API yourself.
+
+- **Rankings** come from a list srating.io precomputes, so [get_rankings](/mcp/tools#get_rankings) costs your key nothing.
+- **Single lookups**, such as a team, player, coach or search, are typically a few tokens each.
+- **Games cost the most.** [get_game](/mcp/tools#get_game) and [get_scoreboard](/mcp/tools#get_scoreboard) make one extra call to fetch the projection. One game is about 15 tokens plus its box score. A full day of Division I college basketball, around 70 games, is about 800 tokens. Narrowing the scoreboard to a `conference` filters the answer, not the call, so it costs the same.
+
+Your usage shows in your account under the subscription, and it resets on the 1st of each month.
+
+### Projections
+
+With your key, each game in [get_game](/mcp/tools#get_game) and [get_scoreboard](/mcp/tools#get_scoreboard) carries a `projection`:
+
+```json
+"projection": {
+  "home_win_probability": 0.48,
+  "away_win_probability": 0.52,
+  "home_score": 62,
+  "away_score": 63
+}
+```
+
+Probabilities run from 0 to 1. These are pre-game projections, not live ones. `projection` is `null` when a game has none, or when your plan doesn't include predictions. `projections_note` then says so.
+
+### Errors
+
+A problem with your key comes back as a tool error the assistant can read:
+
+| Message | Meaning |
+| --- | --- |
+| `this srating.io api key has used its monthly allowance` | Your key reached its usage limit. It resets on the 1st |
+| `the subscription behind this srating.io api key has expired` | Renew the subscription, or remove the key to use the server without one |
+| `srating.io refused this api key for ...; check that the key is correct and active` | The key is mistyped, was regenerated, or isn't active |
+
+The server never rejects the connection over a bad key, so the assistant still connects and reports the error on the first tool call.
+
+### Privacy
+
+The MCP server passes your key to the srating.io API on each request and doesn't store it. Answers on your key aren't cached or shared with anyone else. See the [privacy policy](https://srating.io/privacy).
