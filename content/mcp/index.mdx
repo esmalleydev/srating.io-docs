@@ -49,12 +49,12 @@ url = "https://mcp.srating.io/mcp"
 }
 ```
 
-Then just ask: *"Who are the top 10 college basketball teams right now?"* or *"How has Duke played this season?"*
+Then just ask: *"Who are the top 10 college basketball teams right now?"*, *"How has Duke played this season?"* or *"How did the Big Ten do last night?"*
 
 ### Good to know
 
 - **Seasons are the ending year.** The 2026-27 basketball season is `2027`. Every tool defaults to the current season.
-- **Names go in, ids come out.** Tools take `sport` (`cbb` or `cfb`) and `division` as words. Assistants start with `search_entities` to turn a name into an id, then pass that id to the other tools.
+- **Names go in, ids come out.** Tools take `sport` (`cbb` or `cfb`) and `division` as words. Assistants start with `search_entities` to turn a team, player or coach name into an id, then pass that id to the other tools. Conferences go in by name: `Big Ten`, `B1G` or `SEC` works directly in the scoreboard, conference and rankings tools.
 - **Every answer links back.** Results include a srating.io link for each team, player, coach, conference and game, plus the API call the data came from.
 - **Win probability and projected scores are not included.** Tools that touch a game or a conference say so in a `projections_note` field.
 - **Capacity is shared.** Everyone using the MCP server draws from one monthly allowance. If it runs out, tools answer with an error saying so until the next month. For volume you can count on, use [the API](/) with your own key.
