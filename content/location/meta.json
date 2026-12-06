@@ -1,0 +1,8 @@
+{
+  "title": "Location",
+  "pages": [
+    "index",
+    "get",
+    "read"
+  ]
+}

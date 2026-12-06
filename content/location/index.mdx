@@ -1,0 +1,38 @@
+---
+title: "Location"
+description: "The location table contains venues: the arenas and stadiums games are played in, with an address and coordinates."
+---
+The location table contains venues: the arenas and stadiums games are played in, with an address and coordinates.
+
+A [game](/game) points at its venue through `location_id`. Use [get](/location/get) for one venue or [read](/location/read) to pull many at once, for example every venue in a state.
+
+### Example row
+```json
+{
+  "location_id": "01a24993-5d0d-7000-a7be-abf9228ed5a8",
+  "code": "MACIN",
+  "name": "Mackey Arena",
+  "description": null,
+  "line_one": "900 John R. Wooden Drive",
+  "line_two": null,
+  "city": "West Lafayette",
+  "state": "IN",
+  "postal_code": "47907",
+  "country_code": "US",
+  "lat": 40.433335,
+  "long": -86.916171,
+  "capacity": null,
+  "year_built": null,
+  "inactive": 0,
+  "deleted": 0
+}
+```
+
+### Columns
+- `code` is a short code we assign from the venue name, such as `PUR` for Purcell Pavilion. Where another venue already holds it, the state is appended (`MACIN`), then a number.
+- `state` is the two letter state or province code, and `country_code` is the two letter ISO country code.
+- `lat` and `long` are decimal degrees. When the building itself could not be placed, they point at the center of its city instead, the street address is null, and `description` reads `approximate: city center`.
+- `capacity` and `year_built` are null when unknown.
+
+### Venues on a game
+A game's `location_id` is where that game is played. A home game starts out at the home team's venue for that season, and a daily sync moves it when the game is somewhere else, which covers neutral site games such as tournaments. It can be null when no venue is known.

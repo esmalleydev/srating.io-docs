@@ -9,7 +9,7 @@ Returns every matching row instead of just the first. See [get vs read](/get_vs_
 GET
 
 ```console
-https://api.srating.io/v1/game/read?game_id=40fd1ac3-5dd9-11ef-9222-9667e47de71a&game_id=41128f5e-5dd9-11ef-9222-9667e47de71a
+https://api.srating.io/v1/game/read?game_id=40fd1ac3-5dd9-11ef-9222-9667e47de71a&game_id=05d101d2-5dd9-11ef-9222-9667e47de71a
 ```
 
 POST
@@ -26,7 +26,7 @@ fetch('https://api.srating.io/v1', {
     'arguments': {
       'game_id': [
         '40fd1ac3-5dd9-11ef-9222-9667e47de71a',
-        '41128f5e-5dd9-11ef-9222-9667e47de71a',
+        '05d101d2-5dd9-11ef-9222-9667e47de71a',
       ],
     }
   }),
@@ -50,6 +50,7 @@ Response
     "season": 2023,
     "away_team_id": "885557ec-8549-11ed-bf01-5296e1552828",
     "home_team_id": "75a9cb12-8549-11ed-bf01-5296e1552828",
+    "location_id": "01a249d9-c4be-7000-8b4e-a27bd10f7713",
     "network": "CBS",
     "away_score": 67,
     "home_score": 69,
@@ -68,29 +69,30 @@ Response
     "guid": "0343dc2d-1021-43cd-956a-6aef5b9ed2d4",
     "deleted": 0
   },
-  "41128f5e-5dd9-11ef-9222-9667e47de71a": {
-    "game_id": "41128f5e-5dd9-11ef-9222-9667e47de71a",
+  "05d101d2-5dd9-11ef-9222-9667e47de71a": {
+    "game_id": "05d101d2-5dd9-11ef-9222-9667e47de71a",
     "organization_id": "f1c37c98-3b4c-11ef-94bc-2a93761010b8",
     "division_id": "bf602dc4-3b4a-11ef-94bc-2a93761010b8",
     "season": 2023,
-    "away_team_id": "87c83148-8549-11ed-bf01-5296e1552828",
+    "away_team_id": "76013315-8549-11ed-bf01-5296e1552828",
     "home_team_id": "75a9cb12-8549-11ed-bf01-5296e1552828",
-    "network": "BTN",
-    "away_score": 58,
-    "home_score": 71,
+    "location_id": "01a24993-8bbb-7000-b174-9faf6f361c79",
+    "network": null,
+    "away_score": 60,
+    "home_score": 69,
     "status": "final",
     "current_period": "Final",
     "clock": "0:00",
-    "clock_last_updated_at": "2023-02-05T21:12:10.000Z",
-    "start_date": "2023-02-05T00:00:00.000Z",
-    "start_datetime": "2023-02-05T19:00:00.000Z",
-    "start_timestamp": 1675623600,
-    "updated_at": "2023-02-05T21:12:10.000Z",
-    "attendance": 14804,
+    "clock_last_updated_at": "2024-10-18T15:43:45.000Z",
+    "start_date": "2023-01-07",
+    "start_datetime": "2023-01-07T17:00:00.000Z",
+    "start_timestamp": 1673110800,
+    "updated_at": "2023-01-08T21:31:02.000Z",
+    "attendance": 10167,
     "neutral_site": 0,
     "is_conf_game": 1,
     "boxscore": 1,
-    "guid": "3b6f2a1c-4d9e-4f7a-8e0b-1a2c3d4e5f6a",
+    "guid": "5788f241-ed7f-44ad-9da8-b0daa293aa5d",
     "deleted": 0
   }
 }

@@ -1,0 +1,80 @@
+---
+title: "read"
+description: "Returns every matching row instead of just the first."
+---
+Returns every matching row instead of just the first. See [get vs read](/get_vs_read) for details. Most filter arguments also accept an array of values, matched with an `OR`.
+
+### Request
+
+GET
+
+```console
+https://api.srating.io/v1/location/read?state=IN
+```
+
+POST
+```js {5} copy filename="javascript"
+fetch('https://api.srating.io/v1', {
+  'method': 'POST',
+  'headers': {
+    'Content-Type': 'application/json',
+    'X-API-KEY': 'YOUR_API_KEY',
+  },
+  'body': JSON.stringify({
+    'class': 'location',
+    'function': 'read',
+    'arguments': {
+      'state': 'IN',
+    }
+  }),
+}).then(response => {
+  return response.json();
+}).then(json => {
+  console.log(json);
+  return json;
+}).catch(error => {
+  console.log(error);
+});
+```
+
+Response
+```json
+{
+  "01a24993-5d0d-7000-a7be-abf9228ed5a8": {
+    "location_id": "01a24993-5d0d-7000-a7be-abf9228ed5a8",
+    "code": "MACIN",
+    "name": "Mackey Arena",
+    "description": null,
+    "line_one": "900 John R. Wooden Drive",
+    "line_two": null,
+    "city": "West Lafayette",
+    "state": "IN",
+    "postal_code": "47907",
+    "country_code": "US",
+    "lat": 40.433335,
+    "long": -86.916171,
+    "capacity": null,
+    "year_built": null,
+    "inactive": 0,
+    "deleted": 0
+  },
+  "01a24993-525c-7000-9b4d-e3da82a92eba": {
+    "location_id": "01a24993-525c-7000-9b4d-e3da82a92eba",
+    "code": "PUR",
+    "name": "Purcell Pavilion",
+    "description": "approximate: city center",
+    "line_one": null,
+    "line_two": null,
+    "city": "South Bend",
+    "state": "IN",
+    "postal_code": null,
+    "country_code": "US",
+    "lat": 41.683381,
+    "long": -86.250007,
+    "capacity": null,
+    "year_built": null,
+    "inactive": 0,
+    "deleted": 0
+  }
+}
+```

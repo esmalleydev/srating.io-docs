@@ -1,0 +1,62 @@
+---
+title: "get"
+description: "This request will find the first matching row and typically only used when passing in the locationid argument."
+---
+This request will find the first matching row and typically only used when passing in the `location_id` argument.
+
+Have a game? Its `location_id` is on the [game row](/game/get).
+
+### Request
+
+GET
+
+```console
+https://api.srating.io/v1/location/get?location_id=01a249d9-c4be-7000-8b4e-a27bd10f7713
+```
+
+POST
+```js {5} copy filename="javascript"
+fetch('https://api.srating.io/v1', {
+  'method': 'POST',
+  'headers': {
+    'Content-Type': 'application/json',
+    'X-API-KEY': 'YOUR_API_KEY',
+  },
+  'body': JSON.stringify({
+    'class': 'location',
+    'function': 'get',
+    'arguments': {
+      'location_id': '01a249d9-c4be-7000-8b4e-a27bd10f7713',
+    }
+  }),
+}).then(response => {
+  return response.json();
+}).then(json => {
+  console.log(json);
+  return json;
+}).catch(error => {
+  console.log(error);
+});
+```
+
+Response
+```json
+{
+  "location_id": "01a249d9-c4be-7000-8b4e-a27bd10f7713",
+  "code": "RELTX",
+  "name": "Reliant Stadium",
+  "description": null,
+  "line_one": "1 Kirby Drive",
+  "line_two": null,
+  "city": "Houston",
+  "state": "TX",
+  "postal_code": "77054",
+  "country_code": "US",
+  "lat": 29.684858,
+  "long": -95.410802,
+  "capacity": null,
+  "year_built": null,
+  "inactive": 0,
+  "deleted": 0
+}
+```
