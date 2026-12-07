@@ -136,14 +136,16 @@ With `conference`, the result also has a `conference_summary`. `wins` and `losse
 ```
 
 ### get_game
-The result, status and team box score totals for one game.
+The result, status, team box score totals and each player's box score line for one game.
 
 | Argument | Type | Required | |
 | --- | --- | --- | --- |
 | `sport` | `cbb` \| `cfb` | yes | |
 | `game_id` | string | yes | From `get_scoreboard` |
 
-Returns `status`, `start_date`, `home`, `away`, one `boxscores` row per team, and the game's `url`. With [your API key](/mcp/api-key#projections), it also has a `projection` with the pre-game win probability and projected score. Wraps [getGames](/game/getGames) and [readBoxscore](/boxscore/readBoxscore), plus [getScores](/game/getScores) for the projection.
+Returns `status`, `start_date`, `home`, `away` and the game's `url`. `home` and `away` each hold the team's `boxscore` totals and a `players` list. Each player line has the player's `player_id`, `name`, `position` and `url`, plus every stat they recorded; a stat that is zero is left out. Players come best first: by points in basketball, and by passing, rushing and receiving yards in football. Players who recorded no stat are not listed.
+
+With [your API key](/mcp/api-key#projections), it also has a `projection` with the pre-game win probability and projected score. Wraps [getGames](/game/getGames), [readBoxscore](/boxscore/readBoxscore), [readPlayerBoxscore](/player_boxscore/readPlayerBoxscore) and [read](/player/read) for player names, plus [getScores](/game/getScores) for the projection.
 
 ### get_team
 A team's conference, coach, elo rating and season statistics, each with its rank inside the division.

@@ -120,7 +120,7 @@ Each tool call costs the usage tokens of the API calls behind it, at the same [r
 
 - **Rankings** come from a list srating.io precomputes, so [get_rankings](/mcp/tools#get_rankings) costs your key nothing.
 - **Single lookups**, such as a team, player, coach or search, are typically a few tokens each.
-- **Games cost the most.** [get_game](/mcp/tools#get_game) and [get_scoreboard](/mcp/tools#get_scoreboard) make one extra call to fetch the projection. One game is about 15 tokens plus its box score. A full day of Division I college basketball, around 70 games, is about 800 tokens. Narrowing the scoreboard to a `conference` filters the answer, not the call, so it costs the same.
+- **Games cost the most.** [get_game](/mcp/tools#get_game) and [get_scoreboard](/mcp/tools#get_scoreboard) make one extra call to fetch the projection. [get_game](/mcp/tools#get_game) also returns every player's line, so one basketball game is about 100 tokens and one football game about 275. A full day of Division I college basketball, around 70 games, is about 800 tokens. Narrowing the scoreboard to a `conference` filters the answer, not the call, so it costs the same.
 
 Your usage shows in your account under the subscription, and it resets on the 1st of each month.
 
