@@ -118,7 +118,8 @@ A url with your key in it is as sensitive as the key itself. Don't paste it into
 
 Each tool call costs the usage tokens of the API calls behind it, at the same [rates](/tokens) as calling the API yourself.
 
-- **Rankings** come from a list srating.io precomputes, so [get_rankings](/mcp/tools#get_rankings) costs your key nothing.
+- **Rankings and standings** come from a list srating.io precomputes, so [get_rankings](/mcp/tools#get_rankings) and [get_standings](/mcp/tools#get_standings) cost your key nothing.
+- **A schedule** is two game lookups, one for home games and one for away games. Head-to-head is one. [get_team_schedule](/mcp/tools#get_team_schedule) does not return projections.
 - **Single lookups**, such as a team, player, coach or search, are typically a few tokens each.
 - **Games cost the most.** [get_game](/mcp/tools#get_game) and [get_scoreboard](/mcp/tools#get_scoreboard) make one extra call to fetch the projection. [get_game](/mcp/tools#get_game) also returns every player's line, so one basketball game is about 100 tokens and one football game about 275. A full day of Division I college basketball, around 70 games, is about 800 tokens. Narrowing the scoreboard to a `conference` filters the answer, not the call, so it costs the same.
 

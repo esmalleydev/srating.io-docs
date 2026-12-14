@@ -1,8 +1,8 @@
 ---
 title: "Tools"
-description: "The nine read-only tools the srating.io MCP server gives an AI assistant, with their arguments and what they return."
+description: "The eleven read-only tools the srating.io MCP server gives an AI assistant, with their arguments and what they return."
 ---
-The nine read-only tools the [srating.io MCP server](/mcp) gives an AI assistant. Your assistant picks the tool and fills in the arguments; this page is for knowing what it can reach.
+The eleven read-only tools the [srating.io MCP server](/mcp) gives an AI assistant. Your assistant picks the tool and fills in the arguments; this page is for knowing what it can reach.
 
 Every tool answers with two text blocks, a one-line summary and then the data as JSON, plus the same data again as `structuredContent`. Some clients show the model only the text blocks, so the data is in both places. Every result carries a `source` naming the [API](/) call it came from.
 
@@ -13,12 +13,14 @@ Every tool answers with two text blocks, a one-line summary and then the data as
 | `sport` | `cbb` college basketball, `cfb` college football | required |
 | `division` | `cbb`: `d1`, `d2`, `d3`. `cfb`: `fbs`, `fcs` | `d1` / `fbs` |
 | `season` | The **ending** year: the 2026-27 season is `2027` | the current season |
-| `conference` | A conference name or abbreviation: `Big Ten`, `B1G`, `SEC`, `A-10`. Taken by `get_scoreboard`, `get_conference` and `get_rankings` | none |
+| `conference` | A conference name or abbreviation: `Big Ten`, `B1G`, `SEC`, `A-10`. Taken by `get_scoreboard`, `get_conference`, `get_rankings` and `get_standings` | none |
 
 Conference names match regardless of case and punctuation, with or without a trailing "Conference", and with `ten` and `10` treated alike. A name that fits more than one conference, such as `Big`, returns an error listing the choices.
 
 ### search_entities
 Find teams, players and coaches by name, and get the ids the other tools take. Returns at most 6 matches of each kind.
+
+Teams come best match first: an exact name, short name or code, then names that start with what was typed, with higher ranked teams ahead on a tie. So `Texas` lists the Longhorns before Texas Tech and Texas A&M. A few common short names that appear in no team name also work, such as `UConn`, `Mizzou`, `Zags` and `UMass`.
 
 | Argument | Type | Required | |
 | --- | --- | --- | --- |
@@ -34,16 +36,16 @@ Wraps [search](/search).
   "sport": "cbb",
   "teams": [
     {
-      "team_id": "776c41dc-8549-11ed-bf01-5296e1552828",
-      "name": "Duquesne Dukes",
-      "code": "DUQ",
-      "url": "https://srating.io/cbb/team/duquesne?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
-    },
-    {
       "team_id": "774ffe68-8549-11ed-bf01-5296e1552828",
       "name": "Duke Blue Devils",
       "code": "DUKE",
       "url": "https://srating.io/cbb/team/duke?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
+    },
+    {
+      "team_id": "776c41dc-8549-11ed-bf01-5296e1552828",
+      "name": "Duquesne Dukes",
+      "code": "DUQ",
+      "url": "https://srating.io/cbb/team/duquesne?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
     }
   ],
   "players": [],
@@ -56,7 +58,7 @@ Wraps [search](/search).
 ```
 
 ### get_scoreboard
-Scores, clock and status for every game on a date, with each team's conference and a srating.io link per game. Returns up to 200 games.
+Scores, clock, status, tip-off time and TV network for every game on a date, with each team's id and conference and a srating.io link per game. Returns up to 200 games.
 
 | Argument | Type | Required | |
 | --- | --- | --- | --- |
@@ -65,68 +67,52 @@ Scores, clock and status for every game on a date, with each team's conference a
 | `division` | string | no | |
 | `conference` | string | no | Keep only games where either team is in this conference |
 
-Each game has `game_id`, `status`, `clock`, `period`, `home` and `away` (`name`, `score`, `conference`, `url`), `conference_game` (both teams in the same conference) and its own `url`. A final game has `period: "Final"` and no `clock`. With [your API key](/mcp/api-key#projections), each game also has a `projection` with the pre-game win probability and projected score.
+Each game has `game_id`, `status`, `start_time` (ISO 8601, UTC), `network`, `clock`, `period`, `home` and `away` (`team_id`, `name`, `score`, `conference`, `url`), `conference_game` (both teams in the same conference) and its own `url`. A game at a neutral site also has `neutral_site: true`. A final game has `period: "Final"` and no `clock`. With [your API key](/mcp/api-key#projections), each game also has a `projection` with the pre-game win probability and projected score.
 
 With `conference`, the result also has a `conference_summary`. `wins` and `losses` count only finished games against teams outside the conference. Conference games are counted in `conference_games`, and games not yet final in `unfinished`. A conference with no games that date returns an empty `games` list, not an error. Wraps [getGames](/game/getGames).
 
 ```json
 {
   "sport": "cbb",
-  "date": "2026-12-01",
-  "game_count": 6,
+  "date": "2026-12-15",
+  "game_count": 2,
   "conference_summary": {
     "conference_id": "aaa5086f-1095-11ef-9686-72fab666226a",
     "name": "Big Ten",
     "url": "https://srating.io/cbb/conference/big-ten?utm_source=mcp&utm_medium=assistant&utm_campaign=connector",
-    "games": 6,
-    "wins": 2,
+    "games": 2,
+    "wins": 0,
     "losses": 0,
-    "conference_games": 4,
-    "unfinished": 0
+    "conference_games": 0,
+    "unfinished": 2
   },
   "games": [
     {
-      "game_id": "8011d534-bf9b-11f1-bf0c-46e166b0a263",
-      "status": "final",
+      "game_id": "da8cc1dd-bf9d-11f1-bf0c-46e166b0a263",
+      "status": "pre",
+      "start_time": "2026-12-15T23:00:00Z",
+      "network": "BTN",
       "clock": null,
-      "period": "Final",
+      "period": null,
       "home": {
-        "name": "Purdue Boilermakers",
-        "score": 66,
+        "team_id": "853caf2e-8549-11ed-bf01-5296e1552828",
+        "name": "Ohio State Buckeyes",
+        "score": null,
         "conference": "Big Ten",
-        "url": "https://srating.io/cbb/team/purdue?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
+        "url": "https://srating.io/cbb/team/ohio-state?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
       },
       "away": {
-        "name": "Iowa Hawkeyes",
-        "score": 67,
-        "conference": "Big Ten",
-        "url": "https://srating.io/cbb/team/iowa?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
-      },
-      "conference_game": true,
-      "url": "https://srating.io/cbb/games/iowa-vs-purdue-2026-12-01?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
-    },
-    {
-      "game_id": "84d8ffd3-bf9b-11f1-bf0c-46e166b0a263",
-      "status": "final",
-      "clock": null,
-      "period": "Final",
-      "home": {
-        "name": "Penn State Nittany Lions",
-        "score": 97,
-        "conference": "Big Ten",
-        "url": "https://srating.io/cbb/team/penn-state?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
-      },
-      "away": {
-        "name": "Albany (NY) Great Danes",
-        "score": 64,
-        "conference": "America East",
-        "url": "https://srating.io/cbb/team/albany-ny-great-danes?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
+        "team_id": "a85d0920-8549-11ed-bf01-5296e1552828",
+        "name": "Stony Brook Seawolves",
+        "score": null,
+        "conference": "Coastal Athletic Association",
+        "url": "https://srating.io/cbb/team/stony-brook-seawolves?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
       },
       "conference_game": false,
-      "url": "https://srating.io/cbb/games/albany-ny-great-danes-vs-penn-state-2026-12-01?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
+      "url": "https://srating.io/cbb/games/stony-brook-seawolves-vs-ohio-state-2026-12-15?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
     }
   ],
-  "scoreboard_url": "https://srating.io/cbb/games?date=2026-12-01&utm_source=mcp&utm_medium=assistant&utm_campaign=connector",
+  "scoreboard_url": "https://srating.io/cbb/games?date=2026-12-15&utm_source=mcp&utm_medium=assistant&utm_campaign=connector",
   "projections_note": "Win probability and projected scores are not included in this response.",
   "source": {
     "api_call": "game.getGames",
@@ -153,14 +139,61 @@ A team's conference, coach, elo rating and season statistics, each with its rank
 | Argument | Type | Required | |
 | --- | --- | --- | --- |
 | `sport` | `cbb` \| `cfb` | yes | |
-| `team_id` | string | yes | From `search_entities` |
+| `team_id` | string | yes | From `search_entities` or `get_rankings` |
 | `season` | integer | no | |
 | `division` | string | no | |
 
-Returns `conference_id` and `coach_id` too, which an assistant can pass to `get_conference` and `get_coach`. Wraps [team](/team/get), [getStats](/team/getStats), [getConference](/team/getConference) and [getCoach](/team/getCoach).
+Returns `conference_id` and `coach_id` too, which an assistant can pass to `get_conference` and `get_coach`. The statistics include `last_game_id`, for `get_game`. Wraps [team](/team/get), [getStats](/team/getStats), [getConference](/team/getConference) and [getCoach](/team/getCoach).
+
+### get_team_schedule
+A team's games for a season, finished and upcoming: the schedule, the next game, the last road game, recent form. Given an opponent, the two teams' meetings over the last 10 seasons instead.
+
+| Argument | Type | Required | |
+| --- | --- | --- | --- |
+| `sport` | `cbb` \| `cfb` | yes | |
+| `team_id` | string | yes | From `search_entities` or `get_rankings` |
+| `season` | integer | no | With `opponent_id`, the last of the 10 seasons |
+| `when` | `all` \| `past` \| `upcoming` | no | `past`: finished games, most recent first. `upcoming`: unfinished games, soonest first. `all` (default): date order |
+| `location` | `home` \| `away` \| `neutral` | no | Only games at this site, from the team's side |
+| `opponent_id` | string | no | Another team id, for head-to-head. Its games come most recent first |
+| `limit` | integer | no | 1 to 50. Defaults to 50 |
+| `division` | string | no | |
+
+Each game has `game_id`, `date`, `start_time` (ISO 8601, UTC), `status`, `location`, `opponent`, `opponent_id`, `score` with the team's points first, `result` (`W`, `L`, or `null` until final) and `conference_game`. `record` counts every finished game the call found, before `when`, `location` and `limit` narrow the list; with `opponent_id` it is the series. Pass a `game_id` to `get_game` for the box score. Wraps [getGames](/game/getGames), called once for home games and once for away games, or once for head-to-head.
+
+```json
+{
+  "sport": "cbb",
+  "team_id": "7c076a1b-8549-11ed-bf01-5296e1552828",
+  "team": "Illinois Fighting Illini",
+  "seasons": "2027",
+  "record": "10-1",
+  "games": [
+    {
+      "game_id": "cd9495fb-bf9c-11f1-bf0c-46e166b0a263",
+      "date": "2026-12-08",
+      "start_time": "2026-12-09T00:00:00Z",
+      "status": "final",
+      "location": "away",
+      "opponent": "Minnesota Golden Gophers",
+      "opponent_id": "81b21daf-8549-11ed-bf01-5296e1552828",
+      "score": "91-77",
+      "result": "W",
+      "conference_game": true
+    }
+  ],
+  "url": "https://srating.io/cbb/team/illinois?utm_source=mcp&utm_medium=assistant&utm_campaign=connector",
+  "source": {
+    "api_call": "game.getGames",
+    "api_docs": "https://docs.srating.io/game/getGames"
+  }
+}
+```
+
+That is `when: "past"`, `location: "away"`, `limit: 1`: Illinois's last road game.
 
 ### get_player
-A player's position and statistics for a season or their whole career, with their rank inside the division.
+A player's position, team and statistics for a season or their whole career, with their rank inside the division. `team` and `team_id` are the season's team, and `null` for career totals, which can span teams.
 
 | Argument | Type | Required | |
 | --- | --- | --- | --- |
@@ -173,17 +206,16 @@ A player's position and statistics for a season or their whole career, with thei
 Wraps [player](/player/get) and the [player statistics](/statistics) table.
 
 ### get_coach
-A coach's record and srating.io rating for a season or their career, with their rank inside the division.
+A coach's career win-loss record and srating.io rating, counted through the end of a season (to date for the current season), with their rank inside the division.
 
 | Argument | Type | Required | |
 | --- | --- | --- | --- |
 | `sport` | `cbb` \| `cfb` | yes | |
 | `coach_id` | string | yes | From `search_entities` or `get_team` |
-| `season` | integer | no | |
-| `career` | boolean | no | `true` for career totals instead of one season |
+| `season` | integer | no | Count the career through this season |
 | `division` | string | no | |
 
-Wraps [coach](/coach/get) and the [coach statistics](/statistics) table.
+Coach statistics are always career totals: `season` picks where the count stops, and `totals` says so, as in `"career through the 2027 season"`. There is no single-season view. Wraps [coach](/coach/get) and the [coach statistics](/statistics) table.
 
 ### get_conference
 A conference's aggregate statistics and rating for a season, with its rank among conferences. Looked up by name or by id.
@@ -199,7 +231,7 @@ A conference's aggregate statistics and rating for a season, with its rank among
 Give exactly one of `conference` and `conference_id`. Projected standings are not included. Wraps [conference](/conference/get) and the [conference statistics](/statistics) table.
 
 ### get_rankings
-The top teams in the division for a season, in srating.io rank order, with each team's conference and elo rating. Returns at most 50 teams, or the whole division with [your API key](/mcp/api-key).
+The top teams in the division for a season, in srating.io rank order, with each team's id, conference, overall and conference record, and elo rating. Returns at most 50 teams, or the whole division with [your API key](/mcp/api-key).
 
 | Argument | Type | Required | |
 | --- | --- | --- | --- |
@@ -208,37 +240,90 @@ The top teams in the division for a season, in srating.io rank order, with each 
 | `season` | integer | no | The current season answers fastest |
 | `conference` | string | no | Rank only this conference's teams |
 
-Teams come back in `rank` order, which does not always follow `elo`. With `conference`, `rank` is still the team's place in the whole division, so the ACC's best team can be `rank` 2. Wraps [download](/ranking/download).
+Teams come back in `rank` order, which follows the composite `rating`, not `elo` (`get_stat_definition` with `rating` explains it). With `conference`, `rank` is still the team's place in the whole division, so the ACC's best team can be `rank` 2. Each team's `team_id` goes straight to `get_team` or `get_team_schedule`. Wraps [download](/ranking/download).
 
 ```json
 {
   "sport": "cbb",
   "season": 2027,
-  "conference": "Atlantic Coast",
+  "conference": null,
   "teams": [
     {
+      "rank": 1,
+      "team_id": "7bb0e305-8549-11ed-bf01-5296e1552828",
+      "name": "Houston",
+      "conference": "Big 12",
+      "record": "11-1",
+      "conference_record": "0-0",
+      "elo": 1719,
+      "url": "https://srating.io/cbb/team/houston?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
+    },
+    {
       "rank": 2,
+      "team_id": "774ffe68-8549-11ed-bf01-5296e1552828",
       "name": "Duke",
       "conference": "Atlantic Coast",
-      "elo": 1684,
+      "record": "8-2",
+      "conference_record": "0-0",
+      "elo": 1702,
       "url": "https://srating.io/cbb/team/duke?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
     },
     {
-      "rank": 9,
-      "name": "Virginia",
-      "conference": "Atlantic Coast",
-      "elo": 1705,
-      "url": "https://srating.io/cbb/team/virginia?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
-    },
-    {
-      "rank": 12,
-      "name": "Louisville",
-      "conference": "Atlantic Coast",
-      "elo": 1640,
-      "url": "https://srating.io/cbb/team/louisville?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
+      "rank": 3,
+      "team_id": "7c076a1b-8549-11ed-bf01-5296e1552828",
+      "name": "Illinois",
+      "conference": "Big Ten",
+      "record": "10-1",
+      "conference_record": "2-0",
+      "elo": 1704,
+      "url": "https://srating.io/cbb/team/illinois?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
     }
   ],
   "ranking_url": "https://srating.io/cbb/ranking?utm_source=mcp&utm_medium=assistant&utm_campaign=connector",
+  "source": {
+    "api_call": "ranking.download",
+    "api_docs": "https://docs.srating.io/ranking/download"
+  }
+}
+```
+
+### get_standings
+A conference's standings for a season: each team's conference and overall record and its national srating.io rank.
+
+| Argument | Type | Required | |
+| --- | --- | --- | --- |
+| `sport` | `cbb` \| `cfb` | yes | |
+| `conference` | string | yes | A name or abbreviation: `Big Ten`, `SEC` |
+| `season` | integer | no | The current season answers fastest |
+
+Teams are ordered by conference win percentage, with a team yet to play a conference game counted at .500, then by conference wins, overall win percentage and national rank. Official conference tiebreakers are not applied, and projected standings are not included. Built from the same list as [get_rankings](#get_rankings), so it makes no API call of its own. Wraps [download](/ranking/download).
+
+```json
+{
+  "sport": "cbb",
+  "season": 2027,
+  "conference": "Big Ten",
+  "teams": [
+    {
+      "position": 1,
+      "team_id": "7c414343-8549-11ed-bf01-5296e1552828",
+      "name": "Indiana",
+      "conference_record": "2-0",
+      "record": "12-0",
+      "rank": 18,
+      "url": "https://srating.io/cbb/team/indiana?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
+    },
+    {
+      "position": 2,
+      "team_id": "8d600326-8549-11ed-bf01-5296e1552828",
+      "name": "USC",
+      "conference_record": "2-0",
+      "record": "11-1",
+      "rank": 19,
+      "url": "https://srating.io/cbb/team/usc?utm_source=mcp&utm_medium=assistant&utm_campaign=connector"
+    }
+  ],
+  "conference_url": "https://srating.io/cbb/conference/big-ten?utm_source=mcp&utm_medium=assistant&utm_campaign=connector",
   "source": {
     "api_call": "ranking.download",
     "api_docs": "https://docs.srating.io/ranking/download"
@@ -272,6 +357,7 @@ A tool that cannot answer returns `isError: true` and a message that says what t
 | `Invalid option: expected one of "cbb"\|"cfb" at sport` | A sport other than `cbb` or `cfb` |
 | `unknown division 'x' for cbb. Use one of: d1, d2, d3` | A division that sport does not have |
 | `No team found for team_id '...'` | The id does not exist. The same message exists for players, coaches, conferences and games |
+| `No college basketball games found for team_id '...' in 2027` | `get_team_schedule` found no games: a wrong id, season or division |
 | `"Big" matches more than one conference: Big 12, Big East, Big South, Big Ten. Use one of those names.` | A conference name that fits several conferences |
 | `No conference matches "...". Conferences in these results: ...` | An unknown conference name. The list is that date's or that ranking's conferences |
 | `Give exactly one of conference_id or conference` | `get_conference` was given both, or neither |
