@@ -28,6 +28,36 @@ Each plan has a monthly usage limit that resets on the 1st of each month. Once a
 ```
 `X-USAGE-REMAINING` will read `0` on that response, and note it still arrives with a `200` status code — see [Errors](/errors). [View our plans](https://srating.io/pricing?view=api) to see the usage limit for each tier.
 
+### What a month buys
+
+What a request costs depends on how much data it returns, so these are measured against the live API (December 2026) rather than fixed prices. A busier day or a longer game costs a little more.
+
+| Request | Usage tokens |
+| --- | --- |
+| A single-row [get](/get_vs_read) | 1 |
+| [getScores](/game/getScores) for a 155-game college basketball Saturday | ~950 |
+| [getGames](/game/getGames) for the same Saturday | ~1,400 |
+| [getGames](/game/getGames) for a 45-game FBS Saturday | ~250 |
+| [game read](/game/read) of every D1 basketball game in a season (~6,300 games) | ~12,700 |
+| [game read](/game/read) of every FBS game in a season (~920 games) | ~1,800 |
+| [elo read](/elo/read) of the current rating for every D1 basketball team | ~370 |
+| [readBoxscore](/boxscore/readBoxscore) for one game / one team's season | ~4 / ~65 |
+| [readPlayerBoxscore](/player_boxscore/readPlayerBoxscore) for one basketball game / one football game | ~70 / ~200 |
+| [getGameLogs](/player/getGameLogs) for one player's season | ~200 |
+| [ranking download](/ranking/download), team view, D1 basketball / FBS | ~3,800 / ~2,700 |
+| [ranking download](/ranking/download), player view, D1 basketball | ~61,000 |
+
+What that adds up to on each plan:
+
+| Plan | Tokens per month | Roughly enough for |
+| --- | --- | --- |
+| Trial | 500 | About 500 single-row lookups |
+| Basic | 250,000 | A daily feed of one sport through the season: each day's games, the previous day's team and player box scores, current ratings daily and team rankings weekly (about 160,000 a month for basketball) |
+| Pro | 1,000,000 | A full-season backfill of both sports: every game, team and player box score, and the season's rankings (about 530,000 for D1 basketball plus 195,000 for FBS) |
+| Elite (coming soon) | 4,000,000 | Live scores all season: polling a 155-game basketball Saturday every 5 minutes for 10 hours is about 115,000 |
+
+Usage is counted on the uncompressed response, so asking for gzip makes a request faster but not cheaper. To stretch a month, filter as tightly as each endpoint allows and keep your own copy of anything that no longer changes, such as a finished game's box score, instead of reading it again.
+
 ### Free trial
 
 The free trial is limited to 500 usage tokens per month, some numeric columns are randomized, and bulk `read` access is limited to [organization and division](/sports) -- every other table is `get()`-only on a trial key.
