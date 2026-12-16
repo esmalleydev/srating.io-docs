@@ -361,6 +361,6 @@ A tool that cannot answer returns `isError: true` and a message that says what t
 | `"Big" matches more than one conference: Big 12, Big East, Big South, Big Ten. Use one of those names.` | A conference name that fits several conferences |
 | `No conference matches "...". Conferences in these results: ...` | An unknown conference name. The list is that date's or that ranking's conferences |
 | `Give exactly one of conference_id or conference` | `get_conference` was given both, or neither |
-| `monthly capacity for anonymous requests has been reached` | The shared allowance is used up for the month. [Your API key](/mcp/api-key) gets around it |
+| `daily capacity for anonymous requests has been reached; it resets at 00:00 UTC` | The shared allowance is used up for the day. It resets at midnight UTC. [Your API key](/mcp/api-key) gets around it |
 
 Errors about your own key are listed in [Use your API key](/mcp/api-key#errors).

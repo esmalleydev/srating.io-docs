@@ -57,7 +57,7 @@ Then just ask: *"Who are the top 10 college basketball teams right now?"*, *"How
 - **Names go in, ids come out.** Tools take `sport` (`cbb` or `cfb`) and `division` as words. Assistants start with `search_entities` to turn a team, player or coach name into an id, then pass that id to the other tools. Conferences go in by name: `Big Ten`, `B1G` or `SEC` works directly in the scoreboard, conference, rankings and standings tools. Rankings return team ids too, so "who does #3 play next" is two calls.
 - **Every answer links back.** Results include a srating.io link for each team, player, coach, conference and game, plus the API call the data came from.
 - **Win probability and projected scores need a key.** Without one, tools that touch a game or a conference say they aren't included in a `projections_note` field. With [your API key](/mcp/api-key#projections) and a plan that includes predictions, games carry a `projection`.
-- **Capacity is shared.** Everyone using the MCP server without a key draws from one monthly allowance. If it runs out, tools answer with an error saying so until the next month. For volume you can count on, [add your API key](/mcp/api-key).
+- **Capacity is shared.** Everyone using the MCP server without a key draws from one daily allowance. If it runs out, tools answer with an error saying so until it resets at midnight UTC. For volume you can count on, [add your API key](/mcp/api-key).
 
 ### MCP server or API?
 
