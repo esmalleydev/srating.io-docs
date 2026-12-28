@@ -1,8 +1,8 @@
 ---
 title: "getScores"
-description: "A lighter-weight version of getGames — returns just the score, status, clock and pre-game prediction for each game, without the full game, team or odds objects."
+description: "A lighter-weight version of getGames — returns just the score, status, clock and pre-game and live predictions for each game, without the full game, team or odds objects."
 ---
-A lighter-weight version of [getGames](/game/getGames) — returns just the score, status, clock and pre-game prediction for each game, without the full game, team or odds objects.
+A lighter-weight version of [getGames](/game/getGames) — returns just the score, status, clock and pre-game and live predictions for each game, without the full game, team or odds objects.
 
 ### Required arguments
 Must specify a organization_id, division_id and (start_date or a season with a home/away_team_id)
@@ -105,3 +105,5 @@ Response
   }
 }
 ```
+
+While a game is in progress it also carries `prediction_live`: the win probability and projected final score for the game as it stands, updated with the score and clock. It has the same fields as `prediction`, with `live` set to 1, and follows the same subscription rules. A game that is not in progress does not have it.
